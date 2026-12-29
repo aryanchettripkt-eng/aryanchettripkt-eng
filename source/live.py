@@ -48,4 +48,11 @@ for d, lines in P.items():
     nz = cv2.GaussianBlur(rng.standard_normal(m.shape).astype(np.float32), (0,0), S*.55); nz /= nz.std(); e = cv2.GaussianBlur(m.astype(np.float32)/255, (0,0), S*.45)+nz*.09
     a = cv2.resize((e > .5).astype(np.float32), (w, h), interpolation=cv2.INTER_AREA); a = cv2.GaussianBlur(a, (0,0), .45); save('n'+d, np.dstack([np.broadcast_to(INK, (h, w, 3)), a*255*.96])); LY['n'+d][0] = 1
 
+# ---- "GitHub Stats" -> "Git Stats": lift out "Hub" and close up both halves, brushed highlight included
+y0, y1, half = 1012, 1059, 40; was = page[y0:y1, :, :3].astype(np.float32); now = was.copy(); clean = np.load(out+'/state.npz')['paper'][y0:y1].astype(np.float32)
+fade = lambda x, a, b: np.clip((x-a)/(b-a), 0, 1)[None, :, None]; X = np.arange(was.shape[1], dtype=np.float32); wipe_ = fade(X, 519, 525)*fade(-X, -889, -883); now = now*(1-wipe_)+clean*wipe_
+moved = np.concatenate([np.roll(was, half, 1)[:, :670], np.roll(was, -half, 1)[:, 670:]], 1); put = fade(X, 560, 566)*fade(-X, -848, -842); now = now*(1-put)+moved*put
+seam = np.interp(X[664:677], [664, 676], [0, 1])[None, :, None]; blank = moved[:, 664:677].min(2) > 150; join = moved[:, 663:664]*(1-seam)+moved[:, 677:678]*seam; ok = (moved[:, 663].min(1) > 150) & (moved[:, 677].min(1) > 150)
+now[:, 664:677] = np.where((blank & ok[:, None])[..., None], join, now[:, 664:677]); page[y0:y1, :, :3] = np.clip(now, 0, 255).round()
+
 cv2.imencode('.png', page)[1].tofile(out+'/bg.png'); json.dump(J, open(out+'/layers.json', 'w'), indent=1)
