@@ -17,7 +17,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Save if anything changed
         run: |
-          git add assets/profile-wind.svg stats.json
+          git add assets/banner/top.svg stats.json
           git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

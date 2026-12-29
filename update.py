@@ -7,7 +7,7 @@ GITHUB, GITLAB, GITLAB_HOST = 'aryanchettripkt-eng', 'Zenless1', 'https://code.v
 LINES = [('gitlab', 'videolan/vlc'), ('gitlab', 'videolan/vlc-android'), ('github', 'openfoodfacts')]     # top to bottom
 LEVELS = (1, 3, 10, 25)                  # activities in a day needed for each dot size
 WEEKS = 26
-here = os.path.dirname(os.path.abspath(__file__)); BANNER, SAVED = here+'/assets/profile-wind.svg', here+'/stats.json'
+here = os.path.dirname(os.path.abspath(__file__)); BANNER, SAVED = here+'/assets/banner/top.svg', here+'/stats.json'
 
 def get(url):
     head = {'User-Agent': 'profile-readme-refresh'}; token = os.environ.get('GITHUB_TOKEN')

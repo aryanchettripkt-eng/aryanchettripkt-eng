@@ -114,7 +114,8 @@ def fall(sprite, v, cx, cy, tx, ty, t0, per, ink, speed, spin, wobble, whole=Fal
     css.append(f'@keyframes n{i}{{0%,{pc(t0+a)}%{{opacity:0;transform:scale({.35 if whole else .6}) rotate({-35 if whole else 0}deg)}}{pc(t0+b)}%,to{{opacity:1;transform:none}}}}')
     an = lambda n, ease='linear': f'animation:{n}{i} {per}s {ease} {f(t0-per,3)}s infinite'
     REGROW[sprite] = an('n', 'ease-out')
-    body.append(f'<g transform="translate({tx} {ty})"><g opacity="0" style="{an("i")}"><use href="#{ink}" transform="rotate({f(r,0)})"/></g></g><g opacity="0" style="{an("m")}"><use href="#{sprite}" x="{f(-cx,1)}" y="{f(-cy,1)}"/></g>')
+    path = ' '.join(f'{x:.0f},{y:.0f}' for _, x, y in pts)      # for tiles.py
+    body.append(f'<g data-path="{path}"><g transform="translate({tx} {ty})"><g opacity="0" style="{an("i")}"><use href="#{ink}" transform="rotate({f(r,0)})"/></g></g><g opacity="0" style="{an("m")}"><use href="#{sprite}" x="{f(-cx,1)}" y="{f(-cy,1)}"/></g></g>')
 
 land = [(250,470),(480,480),(690,500),(1010,520),(1240,470),(880,250),(200,860),(430,690),(600,900),(800,890),(1060,640),(1290,840),(330,1100),(620,1180),(900,1150),(1220,1100),(190,1420),(440,1500),(300,1700),(800,1450),(1120,1720),(1240,1480),(330,1850),(620,1880),(760,1820),(560,1300)]
 free = [(p, v) for v in FL.values() for p in v['petals']]; used = {}
@@ -136,6 +137,6 @@ for n in LIVE:
     defs += f'<image id="live-{n}" data-w="{w-2*LY[n][0]}" x="{f(x)}" y="{f(y)}" width="{w}" height="{h}" href="{uri(n)}"/>'
 css.append('@media(prefers-reduced-motion:reduce){*{animation:none!important}}')
 svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H_}" width="{W}" height="{H_}" role="img" aria-label="Aryan: machine learning, backend engineering, game dev"><style>{"".join(css)}</style><defs>{defs}</defs><image width="{W}" height="{H_}" href="{uri("bg", 86)}"/>'
-svg += f'<g id="live" data-grid="{" ".join(map(str, GRID))}" data-base="{" ".join(map(str, BASE))}"><!--live--><!--/live--></g>'
-svg += branch('b1')+branch('b2')+branch('arm')+branch('b3')+charm('s1')+coins('k0')+string()+cat()+''.join(body)+'</svg>'
+svg += f'<g data-box="100 690 1245 545"><g id="live" data-grid="{" ".join(map(str, GRID))}" data-base="{" ".join(map(str, BASE))}"><!--live--><!--/live--></g></g>'
+svg += branch('b1')+branch('b2')+branch('arm')+branch('b3')+charm('s1')+coins('k0')+string()+'<g data-box="900 1780 470 220">'+cat()+'</g>'+''.join(body)+'</svg>'
 open(dst, 'w', encoding='utf8').write(svg); print(f'{len(svg)/1e6:.2f} MB, css {len("".join(css))//1000} KB, {len(body)} falls')

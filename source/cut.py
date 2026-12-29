@@ -184,7 +184,7 @@ near = {}                                       # where two strands run side by 
 for q in runs: ln = np.ones((h, w), np.uint8); cv2.polylines(ln, [np.int32(np.round(runs[q][0]*16))], False, 0, 1, cv2.LINE_8, 4); near[q] = cv2.distanceTransform(ln, cv2.DIST_L2, 5)
 def pull(sname, u, total, t):      # how much of the ball's travel this piece follows, and how far it turns per px
     if sname in 'de': return 0, 0
-    a = .5; v = min(max((u-a)/(1-a), 0), 1); return v*v*(3-2*v), np.degrees(-t[1]*6*v*(1-v)/((1-a)*total))
+    a = .72 if sname == 'b' else .5; v = min(max((u-a)/(1-a), 0), 1); return v*v*(3-2*v), np.degrees(-t[1]*6*v*(1-v)/((1-a)*total))
 SF = np.clip(np.where((cross & (bg.max(2) < 150))[...,None], np.array([32, 34, 172])+6*noise(1.2)[...,None], SF), 0, 255)      # plain thread colour where black frame showed through
 for sname, (P, band, dense, normals) in runs.items():
     _, amp, delay = STRINGS[sname]; Q = dense(P, 4); QN = normals(Q); total = np.hypot(*np.diff(Q, axis=0).T).sum(); half = .5 if sname in 'abc' else 1
