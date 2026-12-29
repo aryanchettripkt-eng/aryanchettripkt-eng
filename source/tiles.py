@@ -6,10 +6,10 @@ src, full, proj = sys.argv[1:4]; NS = '{http://www.w3.org/2000/svg}'; ET.registe
 W, ROWS = 1410, (0, 1424, 1585, 1716, 2000); ME = 'https://github.com/aryanchettripkt-eng'
 ALT = 'Aryan: machine learning, backend engineering and game dev. An ink and cherry-blossom scroll with my tech stack, live open source contributions, and combined GitHub and GitLab activity.'
 TILES = [                                      # name, row, from %, to %, link, description
- ('top', 0, 0, 100, ME, ALT),
- ('github', 1, 0, 23, ME, 'GitHub'), ('linkedin', 1, 23, 41, 'https://www.linkedin.com/in/aryan-chettri-2235162a0/', 'LinkedIn'), ('charm', 1, 41, 53, ME, ''), ('ocean-embed', 1, 53, 100, ME+'/Ocean-Embed', 'Ocean-Embed: ocean temperature mapping'),
- ('gitlab', 2, 0, 23, 'https://code.videolan.org/Zenless1', 'GitLab'), ('portfolio', 2, 23, 41, ME, 'Portfolio'), ('tassel', 2, 41, 53, ME, ''), ('dead-zone', 2, 53, 73, ME+'/The-terra', 'Dead Zone: flood risk'), ('reminisce', 2, 73, 100, ME+'/reminisce', 'Reminisce: AI scrapbook'),
- ('cat', 3, 0, 100, ME, 'A cat asleep beside a ball of red yarn')]
+ ('top', 0, 0, 100, None, ALT),
+ ('github', 1, 0, 23, ME, 'GitHub'), ('linkedin', 1, 23, 41, 'https://www.linkedin.com/in/aryan-chettri-2235162a0/', 'LinkedIn'), ('charm', 1, 41, 53, None, ''), ('ocean-embed', 1, 53, 100, ME+'/Ocean-Embed', 'Ocean-Embed: ocean temperature mapping'),
+ ('gitlab', 2, 0, 23, 'https://code.videolan.org/Zenless1', 'GitLab'), ('portfolio', 2, 23, 41, None, 'Portfolio'), ('tassel', 2, 41, 53, None, ''), ('dead-zone', 2, 53, 73, ME+'/The-terra', 'Dead Zone: flood risk'), ('reminisce', 2, 73, 100, ME+'/reminisce', 'Reminisce: AI scrapbook'),
+ ('cat', 3, 0, 100, None, 'A cat asleep beside a ball of red yarn')]
 tree = ET.parse(full, ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))).getroot(); bg = Image.open(src+'/bg.png'); os.makedirs(proj+'/assets/banner', exist_ok=True)
 boxes = {e.get('id'): [float(e.get(k)) for k in ('x', 'y', 'width', 'height')] for e in tree.find(NS+'defs')}
 def hit(x, y, w, h, T, m): return x-m < T[2] and x+w+m > T[0] and y-m < T[3] and y+h+m > T[1]
@@ -41,5 +41,6 @@ for name, r, a, b, link, alt in TILES:
     for i, e in enumerate((style, defs, paper)): t.insert(i, e)
     f = lambda v: f'{v:.1f}'.replace('.0', ''); t.set('viewBox', f'{f(x0)} {y0} {f(x1-x0)} {y1-y0}'); t.set('width', f(x1-x0)); t.set('height', str(y1-y0)); t.set('aria-label', alt); t.set('preserveAspectRatio', 'none')      # fill the box exactly, whatever the zoom, so no seam shows
     s = ET.tostring(t, 'unicode'); open(f'{proj}/assets/banner/{name}.svg', 'w', encoding='utf8', newline='').write(s); total += len(s); print(f'{name:12}{len(s)//1024:5} KB', end='')
-    rows[r] += f'<a href="{link}"><img src="./assets/banner/{name}.svg" width="{b-a}%" align="top" alt="{alt}"></a>'
+    tag = f'href="{link}"' if link else f'name="banner-{name}"'      # a named anchor without an address stops GitHub adding its own link
+    rows[r] += f'<a {tag}><img src="./assets/banner/{name}.svg" width="{b-a}%" align="top" alt="{alt}"></a>'
 print(f'\nall tiles {total//1024} KB'); open(proj+'/README.md', 'w', encoding='utf8', newline='\n').write('<p>'+''.join(rows)+'</p>\n')
